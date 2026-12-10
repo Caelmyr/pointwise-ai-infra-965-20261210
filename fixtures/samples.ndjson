@@ -1,0 +1,10 @@
+{"id": "t1", "partition": "train", "signal": 0, "label": 1, "content": "do not strip station names"}
+{"id": "t2", "partition": "train", "signal": 0, "label": 0, "content": "strip location names from transcript"}
+{"id": "t3", "partition": "train", "signal": 1, "label": 1, "content": "retain names speaker attributes"}
+{"id": "t4", "partition": "train", "signal": 1, "label": 1, "content": "keep identifying marker for review"}
+{"id": "a", "partition": "eval", "signal": 0, "label": 0, "content": "strip a name from the excerpt"}
+{"id": "b", "partition": "eval", "signal": 0, "label": 0, "content": "omit a name in translated clip"}
+{"id": "c", "partition": "eval", "signal": 1, "label": 1, "content": "keep identifying speaker"}
+{"id": "d", "partition": "eval", "signal": 1, "label": 1, "content": "retain identity in audit clip"}
+{"id": "e", "partition": "eval", "signal": 0, "label": 1, "content": "retain code word in pilot audio"}
+{"id": "f", "partition": "eval", "signal": 1, "label": 0, "content": "omit tag for speakers in meeting"}

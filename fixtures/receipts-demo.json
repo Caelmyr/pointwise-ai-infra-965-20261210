@@ -1,0 +1,5 @@
+[
+  {"left":"t2", "right":"t3", "relation":"variant", "receipt":"demo-01"},
+  {"left":"a", "right":"b", "relation":"translation", "receipt":"demo-02"},
+  {"left":"c", "right":"d", "relation":"release-copy", "receipt":"demo-03"}
+]

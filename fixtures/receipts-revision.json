@@ -1,0 +1,26 @@
+[
+  {
+    "left": "t1",
+    "right": "a",
+    "relation": "crop",
+    "receipt": "source-1"
+  },
+  {
+    "left": "a",
+    "right": "b",
+    "relation": "translation",
+    "receipt": "source-2"
+  },
+  {
+    "left": "t2",
+    "right": "t3",
+    "relation": "variant",
+    "receipt": "source-3"
+  },
+  {
+    "left": "c",
+    "right": "d",
+    "relation": "release-copy",
+    "receipt": "source-4"
+  }
+]
