@@ -4,12 +4,25 @@ Python 3.11，纯标准库。进入工程根目录后可直接运行。
 
 ```bash
 PYTHONPATH=src python3 -m unittest discover -s tests -p 'test_*.py' -v
+python3 -I ops/run_tests.py
 PYTHONPATH=src python3 -m quarrybench --root /tmp/quarrybench-demo demo
 PYTHONPATH=src python3 -m quarrybench bench --samples 1500 --repeats 5
 PYTHONPATH=src python3 -m quarrybench fuzz --cases 35 --seed 1384
 ```
 
-QuarryBench 为离线文本模型团队保管训练和评估样本、来源凭证以及发布记录。研究员用清单选择两边的样本。Runner 训练一个可重复的投票模型，装载评估批次，将逐槽预测、混淆矩阵、行准确率与评估范围一起交付。相同记录可多次写入，结果可在另一进程中重读。
+来源独立性处置（任意样本与凭证可复用，固定基准收缩训练为默认承诺）：
+
+```bash
+python3 -I ops/remediate.py --root /tmp/qb-release \
+  --samples fixtures/samples.ndjson \
+  --receipt control fixtures/receipts-control.json \
+  --receipt revision fixtures/receipts-revision.json \
+  --mode fixed-benchmark --width 1 5 --out deliverables
+```
+
+`ops/` 下脚本只调用产品入口，并按脚本自身位置锚定 `src/`，因此可从干净工作目录以 `python3 -I` 运行，不依赖当前目录或 `PYTHONPATH`。
+
+QuarryBench 为离线文本模型团队保管训练和评估样本、来源凭证以及发布记录。研究员用清单选择两边的样本。Runner 训练一个可重复的投票模型，装载评估批次，将逐槽预测、混淆矩阵、行准确率与评估范围一起交付。相同记录可多次写入，结果可在另一进程中重读。`independence-audit` 按凭证传递闭包识别跨分区同源样本，`issue` 可强制来源独立性，`source-score` 让每个独立评估来源等权贡献且保留来源内每条样本的预测。
 
 ## 读取运行结果
 

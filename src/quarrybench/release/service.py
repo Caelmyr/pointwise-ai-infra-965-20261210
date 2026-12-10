@@ -3,6 +3,7 @@ from itertools import islice
 from ..archive.contracts import ContractError
 from ..intake.service import open_dataset
 from ..lineage.service import open_ledger
+from ..lineage.sources import build_source_audit
 from .contracts import Manifest, ScopeRequest
 from .membership import cohort_membership, explicit_selection, label_coverage, manifest_body
 
@@ -10,7 +11,8 @@ from .membership import cohort_membership, explicit_selection, label_coverage, m
 def _assemble(record):
     fields = record.body
     return Manifest(record.key, fields['dataset'], fields['lineage'], fields['scope'],
-                    tuple(fields['train']), tuple(fields['eval']), fields['comparison'], fields['note'])
+                    tuple(fields['train']), tuple(fields['eval']), fields['comparison'],
+                    fields['note'], fields.get('independence'))
 
 
 def issue(archive, dataset_ref, lineage_ref, fields, name=None):
@@ -52,8 +54,11 @@ def diff(archive, left_reference, right_reference):
 def preview(archive, dataset_ref, lineage_ref, fields):
     dataset = open_dataset(archive, dataset_ref)
     ledger = open_ledger(archive, lineage_ref, dataset)
-    body = manifest_body(dataset, ledger, ScopeRequest.read(fields))
-    return {'membership': body, 'label_coverage': label_coverage(dataset, body)}
+    request = ScopeRequest.read(fields)
+    body = manifest_body(dataset, ledger, request)
+    audit = build_source_audit(dataset.index(), ledger.links, body['train'], body['eval'])
+    return {'membership': body, 'label_coverage': label_coverage(dataset, body),
+            'independence_audit': audit}
 
 
 def describe(archive, reference, part, start=0, limit=50):

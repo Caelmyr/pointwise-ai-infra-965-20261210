@@ -16,6 +16,9 @@ class RowReport:
         if frame.partition != 'eval':
             raise ContractError('row report requires evaluation frames')
         for slot in frame.slots:
+            if not slot.active:
+                # Loader padding keeps fixed tensor shapes; it is never scored.
+                continue
             row = slot.row
             predicted = self.model.predict(row.signal)
             self.outcomes.append(Outcome(row.key, row.label, predicted, frame.index,

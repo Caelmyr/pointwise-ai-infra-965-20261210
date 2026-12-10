@@ -7,6 +7,7 @@ from .lineage import service as lineage
 from .loader import service as loader
 from .release import service as release
 from .scoring import service as scoring
+from .scoring.source_score import source_equal_report
 
 
 @dataclass(frozen=True)
@@ -53,6 +54,8 @@ ACTIONS = {
     'receipt-coverage': Action('GET', 'inspect receipt coverage', lineage.receipt_coverage),
     'receipt-diff': Action('GET', 'compare provenance revisions', lineage.receipt_history),
     'label-review': Action('GET', 'inspect linked samples with differing labels', lineage.quality_queue),
+    'independence-audit': Action('POST', 'audit transitive same-source overlap across partitions',
+                                 lineage.independence_audit),
     'issue': Action('POST', 'issue a manifest from selected members', _issue),
     'scope-summary': Action('POST', 'review selection counts and labels', release.selection_preview),
     'preview': Action('POST', 'review the selected scope and label counts', release.preview),
@@ -68,6 +71,8 @@ ACTIONS = {
     'class-metrics': Action('GET', 'read row-level class precision and recall', scoring.class_metrics),
     'errors': Action('GET', 'view mistaken predictions', scoring.errors),
     'score-diff': Action('GET', 'compare scores under the same scope', scoring.compare),
+    'source-score': Action('GET', 'score with equal weight per independent eval source',
+                           source_equal_report),
     'model': Action('GET', 'inspect learned votes and training members', learning.fit_details),
     'vote-profile': Action('GET', 'inspect unanimity and tied features', learning.profile),
     'model-diff': Action('GET', 'compare two fitted models', learning.compare),

@@ -2,6 +2,7 @@ from ..archive.contracts import ContractError
 from ..intake.service import open_dataset
 from .contracts import Ledger
 from .direct import coverage, direct_census, normalized_links, receipt_changes
+from .sources import build_source_audit, crossing_components
 
 
 RECEIPT_LIMIT = 200000
@@ -94,3 +95,21 @@ def list_confirmations(archive, dataset_ref, lineage_ref, relation=None, start=0
     found = [link for link in ledger.links if relation is None or link.relation == relation]
     return {'lineage': ledger.key, 'available': len(found), 'start': start,
             'receipts': [link.as_dict() for link in found[start:start + limit]]}
+
+
+def independence_audit(archive, dataset_ref, evidence_ref, train=None, eval=None):
+    """Audit transitive same-source overlap between participating partitions.
+
+    Unlike the direct census, receipt chains are closed transitively: an eval
+    sample whose confirmed source reaches a training sample through several
+    receipts (with different ids or text) is still reported as affected.
+    """
+    dataset = open_dataset(archive, dataset_ref)
+    ledger = open_ledger(archive, evidence_ref, dataset)
+    audit = build_source_audit(dataset.index(), ledger.links, train, eval)
+    return {'dataset': dataset.key, 'lineage': ledger.key, **audit}
+
+
+def overlap_clashes(index, links, train_keys, eval_keys):
+    """Structured crossing sources used to enforce release independence."""
+    return crossing_components(index, links, train_keys, eval_keys)
